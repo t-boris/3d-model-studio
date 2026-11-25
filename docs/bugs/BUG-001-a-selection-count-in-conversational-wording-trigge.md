@@ -16,12 +16,12 @@ schema: 1
 
 ## Summary
 
-The local dimension parser interprets “one” in “Remove one of these faces” as a length even though the instruction only counts selected faces.
+The local dimension parser can mistake selected-face counts and face IDs for lengths. The first fix covered “Remove one of these faces”. Re-verification at 90ec15e reproduced a false restatement for lists of IDs and counts within a counted collection.
 
 ## Steps to reproduce
 
-1. Start a conversational edit with several faces selected.
-2. Submit “Remove one of these faces” without a dimension.
+1. Create a block and select the faces referenced by the instruction.
+2. Submit “Remove faces 4 and 5”, “Delete faces 1, 2 and 3”, or “Delete 2 of the 3 selected faces” without a dimension.
 
 ## Expected
 
@@ -29,7 +29,7 @@ The app sends the scoped edit instruction to the selected route so it can propos
 
 ## Actual
 
-The local parser asks for a final whole-model span with a unit before sending the edit instruction.
+The local parser asks for a final whole-model span with a unit and blocks dispatch to the configured provider.
 
 ## Environment
 
@@ -41,4 +41,6 @@ In the arm64 Debug app, create a block and choose Reshape Surface. Click the two
 
 ## Branch fix evidence
 
-The local parser skips ordinary counts of selected faces and triangles, face IDs, and 3D or 3MF identifiers. The same regression covers ambiguous use of “in” and verifies that actual displacements still open the local restatement. All three scripted routes received the exact original two-face instruction and target IDs and produced a removal proposal. MarkView delivery is pending.
+Commit e96dedb recognizes comma- and conjunction-separated mesh IDs and counts within counted collections. The regression covers all eight variants reproduced at 90ec15e. Codex, Claude, and Antigravity each received the unchanged original instruction and two target face IDs for a single count, a list of IDs, and a nested count. The scripted replies reached removal proposal review. A genuine displacement and a dimension scoped to a face still request local restatement. A separate explicit whole-model span still parses.
+
+Tests/run-provider-checks.sh and the other five local suites passed. The ModelStudio 0.2.0 (2) arm64 Debug build succeeded in Xcode 27.2. The branch fix is verified locally. MarkView delivery remains pending.
