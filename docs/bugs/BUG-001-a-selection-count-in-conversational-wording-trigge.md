@@ -16,12 +16,12 @@ schema: 1
 
 ## Summary
 
-The local dimension parser can mistake selected-face counts and face IDs for lengths. The first fix covered “Remove one of these faces”. Re-verification at 90ec15e reproduced a false restatement for lists of IDs and counts within a counted collection.
+The local dimension parser can mistake mesh counts and face IDs for lengths. The latest review at c9d1863 reproduced false restatements for 15 further selected-face instructions, including counts with modifiers, ID ranges and aliases, and face-splitting counts.
 
 ## Steps to reproduce
 
 1. Create a block and select the faces referenced by the instruction.
-2. Submit “Remove faces 4 and 5”, “Delete faces 1, 2 and 3”, or “Delete 2 of the 3 selected faces” without a dimension.
+2. Submit a topology instruction such as “Merge these two adjacent faces”, “Flip face 4 in place”, “Split each selected face in two”, or “Delete faces 4 to 6”.
 
 ## Expected
 
@@ -44,3 +44,9 @@ In the arm64 Debug app, create a block and choose Reshape Surface. Click the two
 Commit e96dedb recognizes comma- and conjunction-separated mesh IDs and counts within counted collections. The regression covers all eight variants reproduced at 90ec15e. Codex, Claude, and Antigravity each received the unchanged original instruction and two target face IDs for a single count, a list of IDs, and a nested count. The scripted replies reached removal proposal review. A genuine displacement and a dimension scoped to a face still request local restatement. A separate explicit whole-model span still parses.
 
 Tests/run-provider-checks.sh and the other five local suites passed. The ModelStudio 0.2.0 (2) arm64 Debug build succeeded in Xcode 27.2. The branch fix is verified locally. MarkView delivery remains pending.
+
+## Follow-up review evidence
+
+Commit 06a7463 distinguishes mesh references and counts from requested dimensions. The follow-up review reproduced 15 false restatements at c9d1863. The same production parser harness passes all 51 review cases and seven additional combinations at the fix. Coverage includes counts with modifiers, “out of” counts, labeled IDs and ID ranges, “in place” and step counts, and face partitions. Mixed instructions retain explicitly requested spans. Lengths such as “2.5 mm” and genuine inch displacements still receive local validation.
+
+The offline Codex, Claude, and Antigravity regressions each assert the original instruction, the exact selected and disclosed face IDs, and the resulting removal proposal. The provider suite also verified local restatements and continuation after additional read access was denied. Live provider acceptance remains pending. The branch fix has passed local verification. BUG-001 remains in fixing pending delivery evidence.
