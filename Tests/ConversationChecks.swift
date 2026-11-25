@@ -234,7 +234,13 @@ private func literalChecks() throws {
                  "Round the edges of this 3MF part", "Remove face 3", "Merge these 2 faces", "Move these 2 selected triangles",
                  "Merge faces 4 and 5", "Remove faces 4 and 5", "Remove triangles 0 and 1", "Delete faces 1, 2 and 3",
                  "Flip faces 3, 4", "Flip faces #3, #4, and #5.", "Delete 2 of the 3 selected faces",
-                 "Keep 1 of these 2 faces", "Delete one of the two selected faces"] {
+                 "Keep 1 of these 2 faces", "Delete one of the two selected faces",
+                 "Merge these two adjacent faces", "Delete these 2 adjacent faces", "Extrude the 4 side faces",
+                 "Merge the two highlighted faces", "Flatten the 3 front faces", "Delete two adjacent selected faces",
+                 "Flip face 4 in place", "Flip faces 3 and 4 in place", "Remove faces 4 and 5 in one step",
+                 "Split this face into two", "Split each selected face in two", "Split faces 4 and 5 in two",
+                 "Remove two out of the three selected faces", "Delete faces 4 to 6", "Delete faces 4-6",
+                 "Delete face IDs 4 and 5", "Delete faces 4 & 5", "Delete faces #4–#6, #8 & #10"] {
         let parsed = try targets(text)
         precondition(parsed.isEmpty, text)
     }
@@ -242,6 +248,8 @@ private func literalChecks() throws {
     precondition(inches == [target(.height, 5, .inch)])
     let mixedEdit = try targets("Merge faces 4 and 5. The final span along Z is 8 mm")
     precondition(mixedEdit == [target(.height, 8)])
+    let mixedPartition = try targets("Split face 4 in two and set the height to 5 in.")
+    precondition(mixedPartition == [target(.height, 5, .inch)])
     do { _ = try targets("Set it to 7 cm"); fatalError("Unchecked length") }
     catch { precondition(error.localizedDescription.contains("Restate")) }
     do { _ = try targets("Make it 7 mm tall with a 3 mm bore."); fatalError("Unchecked second length") }
@@ -251,7 +259,9 @@ private func literalChecks() throws {
                  "move the selected corner one inch", "final span along Y is -3 mm", "Set the height to 5 in the new block",
                  "Move these selected faces by 2 mm", "Move one of these faces by 2 mm",
                  "Move faces 4 and 5 by 2 mm", "Move 1 of the 2 selected faces by 2 mm",
-                 "Move face 4 and 5 mm outward", "Make face 4 width 7 mm"] {
+                 "Move face 4 and 5 mm outward", "Make face 4 width 7 mm", "Raise face 4 to 5",
+                 "Move faces 4-6 by 2", "Move faces 4 to 6 mm", "Push face 3 by 0.5 in",
+                 "Split this face into 2.5 mm pieces", "Split each selected face in two at 3 mm"] {
         do { _ = try targets(text); fatalError("Expected restatement for " + text) }
         catch { precondition(error.localizedDescription.contains("Restate"), error.localizedDescription) }
     }
@@ -271,7 +281,7 @@ private func literalChecks() throws {
     relative.clarify(question: relative.dimensions.question!, answer: "final span along Z is 8 mm")
     let clarified = try relative.dimensions.targets()
     precondition(clarified == [target(.height, 8)])
-    print("Explicit, ambiguous and unsupported spans, face ID lists, nested face counts and mixed instructions checked.")
+    print("Explicit, ambiguous and unsupported spans, mesh counts, ID lists and ranges, and mixed instructions checked.")
 }
 
 @MainActor

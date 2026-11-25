@@ -43,9 +43,13 @@ private func exerciseSelectedEdits(_ provider: ModelingProvider, source: String?
     let viewport = ModelViewport.Coordinator()
     if source == nil {
         let ids: Set<Int> = [selected, neighbor]
+        let idRange = ids.sorted().map(String.init).joined(separator: " to ")
         for (instruction, removed) in [("Remove one of these faces", [selected]),
                                        ("Remove faces \(selected) and \(neighbor)", ids.sorted()),
-                                       ("Remove one of the two selected faces", [selected])] {
+                                       ("Remove one of the two selected faces", [selected]),
+                                       ("Remove one out of the two adjacent faces", [selected]),
+                                       ("Remove face IDs \(selected) & \(neighbor) in one step", ids.sorted()),
+                                       ("Remove faces \(idRange)", ids.sorted())] {
             let reply = try wire(AgentMeshPatch(vertices: [], faces: [], removedFaceIDs: removed,
                                                 requestedDimensions: [], unsupportedConstraints: []))
             try await start(ids, instruction, replies: [reply])

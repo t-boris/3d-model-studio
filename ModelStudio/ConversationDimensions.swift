@@ -77,7 +77,18 @@ struct ConversationDimensions {
 
     private static let magnitude = #"([+-]?(?:(?:\d+\s+)?\d+/\d+|(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?))"#
     private static let number = #"(?<![\w./])"# + magnitude
-    private static let unit = #"(microns?|micromet(?:er|re)s?|[µμu]m|millimet(?:er|re)s?|mm|centimet(?:er|re)s?|cm|met(?:er|re)s?|m|inches|inch|in(?!\s+(?:a|an|the|this|that|these|those|my|your|our|its|their)\b)|feet|foot|ft)\b"#
+    private static let wordNumber = #"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"#
+    private static let spelled = #"\b"# + wordNumber + #"(?:[ -]"# + wordNumber + #")*\b"#
+    private static let count = #"(?:(?<![\w./+-])\d+\b|"# + spelled + ")"
+    private static let stepCount = count + #"\s+steps?\b"#
+    private static let namedUnits = #"microns?|micromet(?:er|re)s?|[µμu]m|millimet(?:er|re)s?|mm|centimet(?:er|re)s?|cm|met(?:er|re)s?|m|inches|inch|feet|foot|ft"#
+    private static let bareCount = "(?>" + count + #")(?![./]\d|\s+\d+/\d+|\s*(?:(?:"#
+        + namedUnits + #"|in|degrees?)\b|°|%|[′″"']))"#
+    // “In” introduces a partition or step count when followed by a bare count.
+    private static let inchAbbreviation = #"in(?!\s+(?:(?:a|an|the|this|that|these|those|my|your|our|its|their|place|situ)\b|"#
+        + bareCount + #"))"#
+    private static let unitNames = namedUnits + "|" + inchAbbreviation
+    private static let unit = "(" + unitNames + #")\b"#
     private static let axis = #"(width|wide|depth|deep|height|high|tall)\b"#
     private static let length = number + #"\s*"# + unit
     private static let afterAxis = expression(#"\b"# + axis + #"\s*(?:(?:of|to|is|at|=|:)\s*)?"# + length)
@@ -92,17 +103,27 @@ struct ConversationDimensions {
     private static let axisWords = expression(#"\b(width|wide|depth|deep|height|high|tall|[xyz])\b"#)
     private static let unsupportedFeature = expression(#"\b(?:radius|radii|diameter|circumference|area|volume|angle|thickness|pitch|bore|fillet|degrees?|hole|holes)\b|°"#)
     private static let qualified = expression(#"\b(?:by|from|between|at least|at most|minimum|maximum|approximately|about|more than|less than|increase by|larger|smaller|extra|additional|another|double|triple|twice|half|times)\b|[<>±%]"#)
-    private static let wordNumber = #"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"#
-    private static let spelled = #"\b"# + wordNumber + #"(?:[ -]"# + wordNumber + #")*\b"#
     private static let meshItem = #"(?:faces?|triangles?|vertices|vertex|edges?|corners?|points?|parts?|objects?)"#
-    private static let meshID = #"#?\d+\b(?![./]\d|\s*"# + unit + #")"#
-    private static let meshIDList = #"\b"# + meshItem + #"\s+"# + meshID
-        + #"(?:\s*(?:,\s*(?:(?:and|or)\s+)?|(?:and|or)\s+)"# + meshID + #")*"#
+    private static let noMeasurementSuffix = #"(?![./]\d|\s*(?:(?:"# + unitNames + #"|degrees?)\b|°|%|[′″"']))"#
+    private static let meshID = #"(?:#\s*)?\d+\b"# + noMeasurementSuffix
+    private static let meshIDLabel = #"(?:\s+(?:ids?|numbers?))?\s+"#
+    private static let meshIDRange = meshID + #"(?:[-–—]|\s+(?:to|through|thru)\s+)"# + meshID
+    // All plural mesh nouns above end in s. A singular noun without an ID
+    // label leaves “raise face 4 to 5” available for dimensional clarification.
+    private static let meshIDList = #"\b(?:"# + meshItem + #"(?<=s)"# + meshIDLabel + meshIDRange
+        + "|" + meshItem + #"\s+(?:ids|numbers)\s+"# + meshIDRange
+        + "|" + meshItem + meshIDLabel + meshID + ")"
+        + #"(?:\s*(?:,\s*(?:(?:and|or)\s+)?|(?:and|or)\s+|&\s*)(?:"# + meshIDRange + "|" + meshID + #"))*"#
     private static let clauseBreak = expression(meshIDList + #"|(?<separator>[,;!?\n]|\.(?=\s|$)|\b(?:and|with|then|but)\b)"#)
-    private static let count = #"(?:\b\d+|"# + spelled + ")"
-    private static let meshCount = count + #"\s+(?:of\s+(?:(?:the|these|those|my|its)\s+)?(?:"#
-        + count + #"\s+)?)?(?:(?:selected|picked|top|bottom)\s+)?(?:"# + meshItem + #"|holes?)\b"#
-    private static let countOrID = expression(meshIDList + "|" + meshCount + #"|\b3(?:d|mf)\b"#)
+    private static let meshModifiers = #"(?:(?:selected|unselected|picked|highlighted|marked|visible|hidden|"#
+        + #"adjacent|neighbou?ring|incident|connected|coplanar|parallel|opposite|planar|flat|triangular|"#
+        + #"outer|inner|interior|exterior|top|bottom|front|back|left|right|side|upper|lower|remaining|other)\s+)*"#
+    private static let meshCount = count + #"\s+(?:(?:out\s+)?of\s+(?:(?:the|these|those|my|its)\s+)?(?:"#
+        + count + #"\s+)?)?"# + meshModifiers + "(?:" + meshItem + #"|holes?)\b"#
+    private static let countOrID = expression(meshIDList + "|" + meshCount + #"|\bin\s+"# + stepCount + #"|\b3(?:d|mf)\b"#)
+    // Strip the partition phrase so “face 4 in two” leaves the face ID.
+    // A separate length in the same clause still reaches the dimensional checks.
+    private static let partitionCount = expression(#"(\b(?:split|divide|subdivide|cut)\b.*?)\s+(?:into|in)\s+"# + bareCount)
     private static let quantity = expression("(?:" + magnitude + "|" + spelled + #"|[¼½¾⅛⅜⅝⅞])(?:\s*"# + unit + #")?"#)
     private static let allAxes = expression(#"\b(?:all|each|every|three)\s+(?:three\s+)?(?:dimensions?|axes|spans?)\b"#)
     private static let coordinate = expression(#"\b(?:at|coordinate)\s+[xyz]\s*=\s*"# + number)
@@ -182,7 +203,8 @@ struct ConversationDimensions {
         guard !source.isEmpty else { return }
         let remainder = NSMutableString(string: source)
         func withoutCounts(_ text: String) -> String {
-            countOrID.stringByReplacingMatches(in: text, range: range(text), withTemplate: " ")
+            let withoutPartitions = partitionCount.stringByReplacingMatches(in: text, range: range(text), withTemplate: "$1 ")
+            return countOrID.stringByReplacingMatches(in: withoutPartitions, range: range(withoutPartitions), withTemplate: " ")
         }
         func contains(_ regex: NSRegularExpression, _ text: String) -> Bool {
             regex.firstMatch(in: text, range: range(text)) != nil
