@@ -14,9 +14,9 @@ understanding:
   Failure Scenarios: known
   Data Model: known
   Notifications: n/a
-  Security: partial
+  Security: known
   Analytics: n/a
-  Dependencies: partial
+  Dependencies: known
   Acceptance Criteria: known
 schema: 1
 understanding_notes:
