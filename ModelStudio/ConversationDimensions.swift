@@ -33,10 +33,8 @@ struct ConversationDimensions {
         let isRestatement = pending != nil && prompt == question
         var parsed: [DimensionTarget] = []
         var unknown: [Missing] = []
-        let separated = Self.clauseBreak.stringByReplacingMatches(in: text, range: Self.range(text), withTemplate: "\n")
-        let clauses = separated.components(separatedBy: "\n")
         do {
-            for clause in clauses {
+            for clause in Self.clauses(in: text) {
                 try Self.parse(clause, question: isRestatement ? nil : prompt, into: &parsed, missing: &unknown)
             }
         } catch {
@@ -92,16 +90,19 @@ struct ConversationDimensions {
     private static let axisQuestion = expression(#"^\s*what (?:should (?:the )?(?:final )?(?:width|height|depth|span along [xyz]) be|(?:is the )?(?:final )?(?:width|height|depth|span along [xyz])(?: and unit)?(?: should (?:it|the (?:block|model|object|box)) (?:be|have))?)\s*\?\s*$"#)
     private static let simpleAnswer = expression(#"^\s*"# + length + #"\s*[.!]?\s*$"#)
     private static let axisWords = expression(#"\b(width|wide|depth|deep|height|high|tall|[xyz])\b"#)
-    private static let clauseBreak = expression(#"[,;!?\n]|\.(?=\s|$)|\b(?:and|with|then|but)\b"#)
     private static let unsupportedFeature = expression(#"\b(?:radius|radii|diameter|circumference|area|volume|angle|thickness|pitch|bore|fillet|degrees?|hole|holes)\b|°"#)
     private static let qualified = expression(#"\b(?:by|from|between|at least|at most|minimum|maximum|approximately|about|more than|less than|increase by|larger|smaller|extra|additional|another|double|triple|twice|half|times)\b|[<>±%]"#)
     private static let wordNumber = #"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"#
     private static let spelled = #"\b"# + wordNumber + #"(?:[ -]"# + wordNumber + #")*\b"#
     private static let meshItem = #"(?:faces?|triangles?|vertices|vertex|edges?|corners?|points?|parts?|objects?)"#
-    private static let countOrID = expression(
-        #"\b"# + meshItem + #"\s+#?\d+\b(?![./]|\s*"# + unit + #")"#
-        + #"|(?:\b\d+|"# + spelled + #")\s+(?:of\s+(?:(?:the|these|those|my|its)\s+)?)?(?:(?:selected|picked|top|bottom)\s+)?(?:"#
-        + meshItem + #"|holes?)\b|\b3(?:d|mf)\b"#)
+    private static let meshID = #"#?\d+\b(?![./]\d|\s*"# + unit + #")"#
+    private static let meshIDList = #"\b"# + meshItem + #"\s+"# + meshID
+        + #"(?:\s*(?:,\s*(?:(?:and|or)\s+)?|(?:and|or)\s+)"# + meshID + #")*"#
+    private static let clauseBreak = expression(meshIDList + #"|(?<separator>[,;!?\n]|\.(?=\s|$)|\b(?:and|with|then|but)\b)"#)
+    private static let count = #"(?:\b\d+|"# + spelled + ")"
+    private static let meshCount = count + #"\s+(?:of\s+(?:(?:the|these|those|my|its)\s+)?(?:"#
+        + count + #"\s+)?)?(?:(?:selected|picked|top|bottom)\s+)?(?:"# + meshItem + #"|holes?)\b"#
+    private static let countOrID = expression(meshIDList + "|" + meshCount + #"|\b3(?:d|mf)\b"#)
     private static let quantity = expression("(?:" + magnitude + "|" + spelled + #"|[¼½¾⅛⅜⅝⅞])(?:\s*"# + unit + #")?"#)
     private static let allAxes = expression(#"\b(?:all|each|every|three)\s+(?:three\s+)?(?:dimensions?|axes|spans?)\b"#)
     private static let coordinate = expression(#"\b(?:at|coordinate)\s+[xyz]\s*=\s*"# + number)
@@ -116,6 +117,21 @@ struct ConversationDimensions {
     }
 
     private static func range(_ text: String) -> NSRange { NSRange(text.startIndex..., in: text) }
+
+    private static func clauses(in text: String) -> [String] {
+        let source = text as NSString
+        var start = 0
+        var clauses: [String] = []
+        // The scanner consumes an entire ID list before looking for a clause separator.
+        for match in clauseBreak.matches(in: text, range: range(text)) {
+            let separator = match.range(withName: "separator")
+            guard separator.location != NSNotFound else { continue }
+            clauses.append(source.substring(with: NSRange(location: start, length: separator.location - start)))
+            start = NSMaxRange(separator)
+        }
+        clauses.append(source.substring(from: start))
+        return clauses
+    }
 
     private static func axes(in text: String) -> Set<ModelDimension> {
         let source = text as NSString

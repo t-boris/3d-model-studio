@@ -231,12 +231,17 @@ private func literalChecks() throws {
     precondition(cube == ModelDimension.allCases.map { target($0, 1.5, .inch) })
     for text in ["Remove one of these faces", "Remove two of the selected faces", "Delete these two triangles",
                  "Delete the top 2 triangles", "Split this face into three triangles", "Subdivide each selected face into 4 triangles",
-                 "Round the edges of this 3MF part", "Remove face 3", "Merge these 2 faces", "Move these 2 selected triangles"] {
+                 "Round the edges of this 3MF part", "Remove face 3", "Merge these 2 faces", "Move these 2 selected triangles",
+                 "Merge faces 4 and 5", "Remove faces 4 and 5", "Remove triangles 0 and 1", "Delete faces 1, 2 and 3",
+                 "Flip faces 3, 4", "Flip faces #3, #4, and #5.", "Delete 2 of the 3 selected faces",
+                 "Keep 1 of these 2 faces", "Delete one of the two selected faces"] {
         let parsed = try targets(text)
         precondition(parsed.isEmpty, text)
     }
     let inches = try targets("Set the height to 5 in.")
     precondition(inches == [target(.height, 5, .inch)])
+    let mixedEdit = try targets("Merge faces 4 and 5. The final span along Z is 8 mm")
+    precondition(mixedEdit == [target(.height, 8)])
     do { _ = try targets("Set it to 7 cm"); fatalError("Unchecked length") }
     catch { precondition(error.localizedDescription.contains("Restate")) }
     do { _ = try targets("Make it 7 mm tall with a 3 mm bore."); fatalError("Unchecked second length") }
@@ -244,7 +249,9 @@ private func literalChecks() throws {
     for text in ["height 7", "make it one inch across", "double its height", "make it at least 7 mm tall",
                  "set width to 7 mm and width to 8 mm", "make the flange width 2 cm", "set height to 1/0 in",
                  "move the selected corner one inch", "final span along Y is -3 mm", "Set the height to 5 in the new block",
-                 "Move these selected faces by 2 mm", "Move one of these faces by 2 mm"] {
+                 "Move these selected faces by 2 mm", "Move one of these faces by 2 mm",
+                 "Move faces 4 and 5 by 2 mm", "Move 1 of the 2 selected faces by 2 mm",
+                 "Move face 4 and 5 mm outward", "Make face 4 width 7 mm"] {
         do { _ = try targets(text); fatalError("Expected restatement for " + text) }
         catch { precondition(error.localizedDescription.contains("Restate"), error.localizedDescription) }
     }
@@ -264,7 +271,7 @@ private func literalChecks() throws {
     relative.clarify(question: relative.dimensions.question!, answer: "final span along Z is 8 mm")
     let clarified = try relative.dimensions.targets()
     precondition(clarified == [target(.height, 8)])
-    print("Explicit, relative, conflicting, unsupported and invalid spans, compact dimensions and fractional inches checked.")
+    print("Explicit, ambiguous and unsupported spans, face ID lists, nested face counts and mixed instructions checked.")
 }
 
 @MainActor

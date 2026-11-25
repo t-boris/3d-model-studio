@@ -43,14 +43,17 @@ private func exerciseSelectedEdits(_ provider: ModelingProvider, source: String?
     let viewport = ModelViewport.Coordinator()
     if source == nil {
         let ids: Set<Int> = [selected, neighbor]
-        let removal = "Remove one of these faces"
-        let reply = try wire(AgentMeshPatch(vertices: [], faces: [], removedFaceIDs: [selected],
-                                            requestedDimensions: [], unsupportedConstraints: []))
-        try await start(ids, removal, replies: [reply])
-        let input = await recorder.captured.last!
-        precondition(input.json["instruction"] as? String == removal && session.question == nil)
-        precondition(session.proposal?.impact?.removed == [selected] && workspace.activeModel!.mesh == original.mesh)
-        session.discard()
+        for (instruction, removed) in [("Remove one of these faces", [selected]),
+                                       ("Remove faces \(selected) and \(neighbor)", ids.sorted()),
+                                       ("Remove one of the two selected faces", [selected])] {
+            let reply = try wire(AgentMeshPatch(vertices: [], faces: [], removedFaceIDs: removed,
+                                                requestedDimensions: [], unsupportedConstraints: []))
+            try await start(ids, instruction, replies: [reply])
+            let input = await recorder.captured.last!
+            precondition(input.json["instruction"] as? String == instruction && session.question == nil)
+            precondition(session.proposal?.impact?.removed == Set(removed) && workspace.activeModel!.mesh == original.mesh)
+            session.discard()
+        }
     }
     viewport.update(mesh: original.mesh, selection: incident, point: nil)
     try await start(incident, "Lift the common corner", replies: [try moveCorner(1)])
