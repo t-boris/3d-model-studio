@@ -349,3 +349,13 @@ I-4 verification is in progress at 021053f. The review compares the selected-fac
 ### Agent · 2026-12-10
 
 I-4 met its completion condition. ModelStudio 0.2.0 (2) at 021053f accepted one and two native face picks and a scoped instruction. The 2 mm displacement prompted for a whole-model span with both faces still selected. The expanded selection checks at 9303630 passed all 21 scripted provider and model-origin combinations. They cover exact disclosure, refusal and expiry, named sibling removal, per-candidate edit confirmation, stale geometry, pin and target conflicts, and display of the valid commit. The manual/print and dimension suites passed. Logs are in `.dde/cache/cockpit-i4-20261210/`. BUG-001 remains with generated re-verification. Clean-Mac live provider acceptance belongs to I-5.
+
+### Agent · 2026-12-10
+
+Cockpit I-5 is verifying the universal Release app from the shared ModelStudio scheme at f53b5d3. The app target copies Providers/Runtime. Settings selects a model per provider and uses a geometry-free challenge before saving a credential. The previous full provider suite stopped during its first sandboxed selected-model request. This pass will check that request, failure recovery, and the installer from the built app. Clean-Mac installation, Finder launch, live authentication and one applied live operation per provider remain open.
+
+### Agent · 2026-12-10
+
+Cockpit I-5 implementation verification passed at 6eec838. The shared scheme produced ModelStudio 0.2.0 (2), a universal Release app. Its packaged installer passed all six offline provider/architecture fixtures. The full provider runner passed the native credential, retry, repair and subsequent selected-face request checks for all six model choices at its original deadline. Passing the private turn’s canonical working directory to the subprocess resolved the timeout reproduced in I-1 and I-3. Evidence is under `.dde/cache/cockpit-i5-20261210/` in xcodebuild-6eec838.log, bundle-6eec838.log, provider-6eec838.log and shell-startup.log.
+
+REQ-001 and REQ-006 release acceptance remains pending. On one clean Mac without Docker Desktop, install the app, launch it from Finder, authenticate Codex, Claude and Antigravity in Settings, and apply one live modeling operation with each. The overview’s Idea section supersedes the stale Docker Dependencies note. MarkView exposes no supported edit for the historical field. The unrelated untracked tasks/todo.md remains untouched by prior supervisor direction.

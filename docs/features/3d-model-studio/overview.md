@@ -33,7 +33,7 @@ understanding_notes:
   Acceptance Criteria: Q-007 закреплён в REQ-009 как способ приёмки. Проверку размещения сборки нужно выполнить отдельно, если CLI показывает локальные размеры объектов. Фактическая приёмка ещё впереди. [Код PrusaSlicer 2.9.6](https://github.com/prusa3d/PrusaSlicer/blob/version_2.9.6/src/libslic3r/Model.cpp#L1160-L1177)
 questions_left: 0
 confirmed: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-10
 ---
 
 # 3D Model Studio
@@ -42,7 +42,9 @@ updated: 2026-11-25
 
 Build a native Swift macOS workspace for viewing, creating and editing 3D models manually and through Codex, Claude, or Antigravity. The approved scope covers STL, OBJ, Core 3MF and Production 3MF, including scoped conversational edits, drag editing, measured and pinned spans, print checks, source-independent editable saves and validated Core 3MF export in millimeters. Users can use the left edit tools, orbit with the view cube, and restore the starting camera with Home View. Advanced rendering and material authoring are outside v1. This is the current scope; the earlier Scope and understanding notes predate the approved requirements and working implementation.
 
-[DEC-013](decisions/DEC-013.md) defines in-app provisioning of native runtimes and Keychain storage after a successful connection check. The [provider guide](../../../Providers/README.md) describes setup and recovery. The [macOS ZIP instructions](../../../README.md#package-and-install-on-macos) describe packaging and Finder installation. Release acceptance still requires an authorized signed and notarized package, installation and Finder launch on one clean Mac without Docker Desktop, live authentication in Settings, and one applied modeling operation with each provider.
+The historical Dependencies note describes a retired Docker Desktop workflow. The installed macOS app now provisions Codex, Claude and Antigravity through native Settings without Docker. Settings downloads the selected runtime, checks the selected model with a geometry-free challenge, then saves the credential in Keychain. [DEC-013](decisions/DEC-013.md) · [Current provider guide](../../../Providers/README.md)
+
+Release acceptance still requires an authorized signed and notarized package, installation and Finder launch on one clean Mac without Docker Desktop, live authentication in Settings, and one applied modeling operation with each provider. [macOS ZIP and Finder installation instructions](../../../README.md#package-and-install-on-macos)
 
 [REQ-009](requirements/REQ-009.md) and current-plan I-8 define the implemented Core 3MF export. The command validates the serialized mesh before writing. PrusaSlicer 2.9.7 reported 24 × 12 × 8 mm for the edited new block and 20 × 10 × 7 mm for the edited centimeter import. Separate package checks cover assembly placement. A PrusaSlicer GUI opening without a rescaling prompt or manual rescaling is pending for each file. [New block](../../../Fixtures/Export/created.3mf) · [Centimeter import](../../../Fixtures/Export/centimeter.3mf) · [CLI and placement evidence](../../../Fixtures/Export/README.md)
 
