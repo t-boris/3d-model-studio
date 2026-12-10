@@ -100,6 +100,7 @@ private func exerciseSetup(_ defaults: UserDefaults) async throws {
         credentials.refuseWrite = true
         await connections.connect(route, enteredKey: key)
         checkStatus("Keychain denied")
+        precondition(credentials.keys[provider] == nil)
         credentials.refuseWrite = false
         await connections.connect(route, enteredKey: key)
         checkStatus("Connected to " + provider.rawValue + " · " + route.model)
@@ -128,6 +129,7 @@ private func exerciseSetup(_ defaults: UserDefaults) async throws {
             session.start(scope: .selection(try fixture(), [0]), instruction: "Move the selected corner upward", defaults: defaults)
             try await settle(session)
             precondition(session.message == "\(provider.rawValue) used \(model)", session.message)
+            print("\(provider.rawValue) · \(model): connection challenge and subsequent selected-face request passed.")
         }
         reopened.disconnect(provider)
         precondition(credentials.keys[provider] == nil)
@@ -139,5 +141,11 @@ private func exerciseSetup(_ defaults: UserDefaults) async throws {
         precondition(reopened.status(provider).contains("Connected to") && credentials.keys[provider] == key)
         print("\(provider.rawValue): native provisioning, authentication, retry, repair, reconnect, selected-model routing, sandbox isolation and disconnect passed.")
     }
+    for provider in ModelingProvider.allCases {
+        defaults.set(provider.rawValue, forKey: ModelingProvider.preferencesKey)
+        let restored = ProviderRoute(defaults: defaults)
+        precondition(restored.provider == provider && restored.model == provider.models.last)
+    }
+    print("Switching back to each provider restored its saved model.")
 }
 try await exerciseSetup(defaults)

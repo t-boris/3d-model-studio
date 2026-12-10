@@ -127,7 +127,9 @@ struct ProviderProcess {
         process.arguments = ["-D", "TURN=" + turnPath, "-D", "RUNTIME=" + runtimePath,
                              "-f", profile.path, installation.executable.path] + arguments
         process.currentDirectoryURL = turn
-        process.environment = ["PATH": "/usr/bin:/bin", "HOME": turnPath, "TMPDIR": turnPath,
+        // Give the child its canonical working directory so shell startup can
+        // validate it directly, even on Macs with a large temporary directory.
+        process.environment = ["PATH": "/usr/bin:/bin", "PWD": turnPath, "HOME": turnPath, "TMPDIR": turnPath,
                                "CODEX_HOME": turnPath, "CLAUDE_CONFIG_DIR": turnPath,
                                "DISABLE_AUTOUPDATER": "1", route.provider.credentialName: key]
         process.standardInput = stdin
