@@ -113,12 +113,13 @@ func checkConversationalRemesh() async throws {
 try await checkConversationalRemesh()
 
 @MainActor
-func checkManualAssembly(_ file: String) async throws {
+func checkManualAssembly(_ file: String, occurrenceIndex: Int = 0) async throws {
     let workspace = Workspace()
     await workspace.open(assemblyDirectory.appendingPathComponent(file))
     let original = workspace.activeModel!
     let assembly = original.mesh.assembly!
-    let occurrence = assembly.occurrences[0]
+    let occurrence = assembly.occurrences[occurrenceIndex]
+    let siblings = assembly.occurrences.indices.filter { $0 != occurrenceIndex }
     let top = original.mesh.vertices[occurrence.importedVertices].map(\.z).max()!
     let cap = original.mesh.faces.filter { face in
         occurrence.contains(faceID: face.id) && (0..<3).allSatisfy { original.mesh.vertices[face.vertices[$0]].z == top }
@@ -155,8 +156,9 @@ func checkManualAssembly(_ file: String) async throws {
     let editedAssembly = edited.mesh.assembly!
     precondition(editedAssembly.startPart == assembly.startPart && editedAssembly.buildItems == assembly.buildItems)
     precondition(editedAssembly.objects == assembly.objects)
-    precondition(editedAssembly.occurrences.dropFirst() == assembly.occurrences.dropFirst())
-    for sibling in assembly.occurrences.dropFirst() {
+    for index in siblings {
+        let sibling = assembly.occurrences[index]
+        precondition(editedAssembly.occurrences[index] == sibling)
         precondition(edited.mesh.vertices[sibling.importedVertices] == original.mesh.vertices[sibling.importedVertices])
         precondition(edited.mesh.faces[sibling.importedFaceIDs] == original.mesh.faces[sibling.importedFaceIDs])
     }
@@ -167,8 +169,12 @@ func checkManualAssembly(_ file: String) async throws {
     for face in edited.mesh.faces {
         precondition(editedAssembly.occurrences.count { $0.contains(faceID: face.id) } == 1)
     }
-    let owner = editedAssembly.occurrences[0]
+    let owner = editedAssembly.occurrences[occurrenceIndex]
     precondition(walls.allSatisfy { owner.contains(faceID: $0.id) })
+    let capCorners = Set(edited.mesh.faces.filter { selection.contains($0.id) }.flatMap {
+        [$0.vertices.x, $0.vertices.y, $0.vertices.z]
+    })
+    precondition(capCorners == Set(original.mesh.vertices.count..<edited.mesh.vertices.count))
     let usedVertices = Set(edited.mesh.faces.filter { owner.contains(faceID: $0.id) }.flatMap {
         [$0.vertices.x, $0.vertices.y, $0.vertices.z]
     })
@@ -189,8 +195,11 @@ func checkManualAssembly(_ file: String) async throws {
     try reopened.commit(extensionMesh)
     let extensionWalls = reopened.mesh.faces.dropFirst(edited.mesh.faces.count)
     precondition(extensionWalls.count == 8)
-    precondition(extensionWalls.allSatisfy { reopened.mesh.assembly!.occurrences[0].contains(faceID: $0.id) })
-    precondition(reopened.mesh.assembly!.occurrences.dropFirst() == assembly.occurrences.dropFirst())
+    let reopenedOccurrences = reopened.mesh.assembly!.occurrences
+    precondition(extensionWalls.allSatisfy { reopenedOccurrences[occurrenceIndex].contains(faceID: $0.id) })
+    for index in siblings {
+        precondition(reopenedOccurrences[index] == assembly.occurrences[index])
+    }
 
     func heightTarget(_ millimeters: Double) -> DimensionTarget {
         DimensionTarget(dimension: .height, value: millimeters / 10, unit: .centimeter)
@@ -209,12 +218,13 @@ func checkManualAssembly(_ file: String) async throws {
     precondition(workspace.modelError?.contains("Pinned Height (Z)") == true)
     precondition(workspace.activeModel!.mesh == resized.mesh && workspace.activeModel!.pins == resized.pins)
     precondition(resized.mesh.assembly == editedAssembly)
-    print("\(file): all manual tools, extrusion ownership and isolation, archive round trip, and explicit-unit pin transactions passed.")
+    print("\(file) occurrence \(occurrenceIndex + 1): all manual tools, extrusion ownership and isolation, archive round trip, and explicit-unit pin transactions passed.")
 }
 
 for file in ["bambu-blocks.3mf", "orca-blocks.3mf", "repeated-block.3mf"] {
     try await checkManualAssembly(file)
 }
+try await checkManualAssembly("repeated-block.3mf", occurrenceIndex: 1)
 
 @MainActor
 func checkFailedReplacements() async throws {

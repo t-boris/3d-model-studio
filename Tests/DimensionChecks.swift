@@ -70,7 +70,8 @@ func checkReopen(source: String?, directory: URL) async throws {
     workspace.pinCurrent(.depth)
     let pinned = workspace.activeModel!
     let heightMM = original.extents.z * original.unit.millimetersPerUnit
-    for (difference, accepted) in [(-0.0101, false), (-0.01, true), (0.01, true), (0.0101, false)] {
+    let boundaries = [(-0.0101, false), (-0.01, true), (0.01, true), (0.0101, false)]
+    for (difference, accepted) in boundaries {
         let requested = target(.height, heightMM + difference)
         if accepted {
             try workspace.commit(original.mesh, basedOn: original, requested: [requested])
@@ -81,7 +82,25 @@ func checkReopen(source: String?, directory: URL) async throws {
         }
         precondition(workspace.activeModel!.mesh == pinned.mesh && workspace.activeModel!.pins == pinned.pins)
     }
+    workspace.pinCurrent(.height)
+    let pinnedHeight = workspace.activeModel!
+    for (difference, accepted) in boundaries {
+        let before = workspace.activeModel!
+        let requested = target(.height, heightMM + difference)
+        precondition(workspace.resize(to: requested, changingPin: false) == accepted)
+        let after = workspace.activeModel!
+        if accepted {
+            precondition(after.extents.z * after.unit.millimetersPerUnit == requested.value)
+        } else {
+            precondition(workspace.modelError?.contains("Pinned Height (Z)") == true)
+            precondition(after.mesh == before.mesh)
+        }
+        precondition(after.pins == pinnedHeight.pins)
+    }
+    workspace.unpin(.height)
     precondition(workspace.resize(to: target(.width, 1, .inch), changingPin: true))
+    precondition(workspace.resize(to: target(.height, 0.8, .centimeter), changingPin: false))
+    precondition(workspace.activeModel!.extents.z * original.unit.millimetersPerUnit == 8)
     precondition(workspace.resize(to: target(.height, 7), changingPin: false))
     let edited = workspace.activeModel!
     precondition(edited.mesh != original.mesh && edited.mesh.faces == original.mesh.faces)
@@ -138,7 +157,7 @@ func checkReopen(source: String?, directory: URL) async throws {
         precondition(reopened.activeModel!.id == retained.id && reopened.activeModel!.mesh == retained.mesh)
         precondition(reopened.activeModel!.pins == retained.pins && reopened.activeModel!.unit == retained.unit)
     }
-    print("Inclusive span limits, round trip, continued editing and failed open passed for \(source ?? "new block").")
+    print("Inclusive requested and pinned spans, Set Once expiry, round trip and failed open passed for \(source ?? "new block").")
 }
 
 try checkTolerance()
