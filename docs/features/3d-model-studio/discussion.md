@@ -387,3 +387,11 @@ I-8 resumed verification at 3ca29b6. REQ-009 criteria 1–4 have recorded eviden
 I-8 met its implementation and evidence handoff condition. ModelStudio 0.2.0 (2) built for macOS arm64 Debug at 3ca29b6. The export, assembly and workspace-file suites passed, including exact serialized-mesh rejection, destination preservation, repair and source-independent assembly export. The native app exported the I-7 archive with two build items, three occurrences and saved world spans of 132 × 110 × 17 mm. Logs and independent XML comparisons are under `.dde/cache/cockpit-i8-20261210/`.
 
 For MarkView’s generated verification, open each acceptance file in PrusaSlicer and record its version, displayed X/Y/Z spans, any rescaling prompt and any manual scaling. Both GUI observations remain pending. PrusaSlicer 2.9.7 recorded 24 × 12 × 8 mm for the edited new block and 20 × 10 × 7 mm for the edited centimeter import. The checked-in files match their hashes and all three regenerated OPC members. Assembly world placement was verified separately by comparing transformed triangle corners. [Files, raw CLI output, world bounds and GUI checklist](../../../Fixtures/Export/README.md)
+
+### Codex · 2026-12-10
+
+The current Cockpit version step retains the approved ModelStudio 0.2.0 (2). The supervisor confirmed that the pre-run commit 7bb5198 already applies the required bump from 0.1.0 (1). Fresh builds of the current checkout will verify the version in the arm64 Debug and universal Release bundles before the verification record is committed.
+
+### Codex · 2026-12-10
+
+Cockpit version verification passed. Xcode 27.2 (27B52) built source revision 58452cb in Debug and Release. The generated bundles both report `CFBundleShortVersionString` 0.2.0 and `CFBundleVersion` 2. Debug contains arm64. Release contains arm64 and x86_64. The build logs and bundle metadata are under `.dde/cache/cockpit-version-20261210.4ydvSGNV/`. The retained bump is commit 7bb5198. Clean-Mac provider acceptance and PrusaSlicer GUI first-open observations remain pending in REQ-001, REQ-006 and REQ-009.
