@@ -8,7 +8,7 @@ reporter: Boris Tsekinovsky
 created: 2026-11-25
 provenance: Created by an AI agent through MarkView
 related: 3d-model-studio
-updated: 2026-11-25
+updated: 2026-12-10
 schema: 1
 ---
 
@@ -50,3 +50,9 @@ Tests/run-provider-checks.sh and the other five local suites passed. The ModelSt
 Commit 06a7463 distinguishes mesh references and counts from requested dimensions. The follow-up review reproduced 15 false restatements at c9d1863. The same production parser harness passes all 51 review cases and seven additional combinations at the fix. Coverage includes counts with modifiers, “out of” counts, labeled IDs and ID ranges, “in place” and step counts, and face partitions. Mixed instructions retain explicitly requested spans. Lengths such as “2.5 mm” and genuine inch displacements still receive local validation.
 
 The offline Codex, Claude, and Antigravity regressions each assert the original instruction, the exact selected and disclosed face IDs, and the resulting removal proposal. The provider suite also verified local restatements and continuation after additional read access was denied. Live provider acceptance remains pending. The branch fix has passed local verification. BUG-001 remains in fixing pending delivery evidence.
+
+## I-3 acceptance handoff
+
+This bug maps to [REQ-005 acceptance criterion 2](../features/3d-model-studio/requirements/REQ-005.md#acceptance-criteria), “The user can issue a conversational instruction referring to the selected faces.” The original native reproduction selected two adjacent triangles of a block and sent “Remove one of these faces” through Edit Selected Faces. The local dimension question prevented dispatch. The expected result is a request containing the original instruction and selected IDs, followed by a proposal or a question about which face to remove.
+
+At 016aa20, Tests/run-provider-checks.sh --modeling-only passed this removal path on all three scripted routes and kept the restatement requirement for a genuine 2 mm displacement. Carry the existing bug forward for MarkView’s generated fix and re-verification. Its delivery status remains fixing.

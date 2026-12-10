@@ -331,3 +331,13 @@ I-2 verification is in progress on the current branch. The existing manual tools
 ### Codex · 2026-12-10
 
 I-2 met its completion condition on ModelStudio 0.2.0 (2), macOS arm64 Debug. Commit 479514c extends the existing dimension and assembly checks. The manual, dimension, assembly and workspace-file suites passed. Both endpoints passed and both just-outside cases were rejected for direct tool displacements and pinned spans. Set Once expired before the next edit. Pin conflicts named the dimension and preserved the mesh and pins. The second, mirrored occurrence of the repeated 3MF object kept both cap IDs, owned all eight new walls and left its siblings intact. REQ-003, REQ-004, DEC-005 and F-003 record the evidence. Logs are under .dde/cache/cockpit-i2-20261210/. The supervisor kept pre-existing tasks/todo.md outside this step, so it remains untracked.
+
+### Codex · 2026-12-10
+
+I-3 verification is in progress at 0aabd70. REQ-003, REQ-005 and REQ-006 already specify the local span checks and the geometry and conversation context retained during clarification. This pass checks those paths on the three scripted routes, including refusal to publish a candidate with an unresolved target or a newly conflicting pin. BUG-001 remains in fixing for the selected-face conversational instruction criterion.
+
+### Codex · 2026-12-10
+
+I-3 met its completion condition at 016aa20 on ModelStudio 0.2.0 (2), arm64 Debug. The three scripted routes retained the instruction, answers, provider, model and applicable indexed surface through clarification. Clarified creation and repeated whole-model revisions passed on new and imported blocks. The regression for a lost height failed before the fix. Unrelated X and Y restatements now leave Z pending, and a provider-matching candidate with a 5 mm height fails a restated 8 mm target. The checks accepted inclusive ±0.01 mm endpoints, reported each 0.0101 mm axis miss and unsupported constraints, and rejected a conflicting pin added during review. REQ-005 criterion 2 and BUG-001 now link to each other with the reproduction and expected behavior. The removal instruction reached all three scripted routes. BUG-001 remains in fixing for MarkView re-verification.
+
+Tests/run-provider-checks.sh --modeling-only and Tests/run-dimension-checks.sh passed. The full provider runner again hit its three-second wait in the separate native setup fixture. A diagnostic located the wait at the selected-model subprocess request in Tests/ProviderSetupChecks.swift. Logs are under .dde/cache/cockpit-i3-20261210/. The supervisor confirmed that pre-existing tasks/todo.md stays untracked as the sole working-tree exception.
