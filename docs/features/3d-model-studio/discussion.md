@@ -377,3 +377,13 @@ Cockpit I-7 resumed at ad81f60 after interruption. The existing REQ-002 and REQ-
 Cockpit I-7 met its completion condition with ModelStudio 0.2.0 (2), macOS arm64 Debug, built at ad81f60. Native Open restored the historical save and enforced its 1-inch width pin. The repeated assembly saved before the replacement picker appeared, reopened after its source copy was removed, and accepted a further 17 mm height. A canceled picker, a canceled unit choice and a failed unit conversion retained active work. Native Quit Cancel and save-panel cancellation preserved the edit, Quit Save persisted it, and Quit Discard preserved an existing archive after a pin-only removal.
 
 The workspace-file, dimension, manual edit and assembly suites passed. Their exact round-trip checks include stable face IDs, units, explicit pins, occurrence mappings and continued extrusion under restored pins. No application change was needed. REQ-002, REQ-008, DEC-012 and F-009 record the current verification. Logs and the source-free native archive are under `.dde/cache/cockpit-i7-20261210/`. The restored assembly export check remains with I-8. The unrelated `tasks/todo.md` stays untracked by prior supervisor direction.
+
+### Codex · 2026-12-10
+
+I-8 resumed verification at 3ca29b6. REQ-009 criteria 1–4 have recorded evidence. This pass checks the current command, the exact serialized mesh, the existing destination on failure, and direct and source-independent exports of edited assemblies. Criterion 5 remains open for MarkView’s generated verification of each acceptance file in the PrusaSlicer GUI.
+
+### Codex · 2026-12-10
+
+I-8 met its implementation and evidence handoff condition. ModelStudio 0.2.0 (2) built for macOS arm64 Debug at 3ca29b6. The export, assembly and workspace-file suites passed, including exact serialized-mesh rejection, destination preservation, repair and source-independent assembly export. The native app exported the I-7 archive with two build items, three occurrences and saved world spans of 132 × 110 × 17 mm. Logs and independent XML comparisons are under `.dde/cache/cockpit-i8-20261210/`.
+
+For MarkView’s generated verification, open each acceptance file in PrusaSlicer and record its version, displayed X/Y/Z spans, any rescaling prompt and any manual scaling. Both GUI observations remain pending. PrusaSlicer 2.9.7 recorded 24 × 12 × 8 mm for the edited new block and 20 × 10 × 7 mm for the edited centimeter import. The checked-in files match their hashes and all three regenerated OPC members. Assembly world placement was verified separately by comparing transformed triangle corners. [Files, raw CLI output, world bounds and GUI checklist](../../../Fixtures/Export/README.md)

@@ -46,7 +46,9 @@ The historical Dependencies note describes a retired Docker Desktop workflow. Th
 
 Release acceptance still requires an authorized signed and notarized package, installation and Finder launch on one clean Mac without Docker Desktop, live authentication in Settings, and one applied modeling operation with each provider. [macOS ZIP and Finder installation instructions](../../../README.md#package-and-install-on-macos)
 
-[REQ-009](requirements/REQ-009.md) and current-plan I-8 define the implemented Core 3MF export. The command validates the serialized mesh before writing. PrusaSlicer 2.9.7 reported 24 × 12 × 8 mm for the edited new block and 20 × 10 × 7 mm for the edited centimeter import. Separate package checks cover assembly placement. A PrusaSlicer GUI opening without a rescaling prompt or manual rescaling is pending for each file. [New block](../../../Fixtures/Export/created.3mf) · [Centimeter import](../../../Fixtures/Export/centimeter.3mf) · [CLI and placement evidence](../../../Fixtures/Export/README.md)
+The historical Primary Workflow note is superseded. Core 3MF export exists in the File menu and toolbar. DEC-010 settled the format choice recorded under the former I-9. In the current eight-step plan, I-8 verifies REQ-009. The command checks the assembled mesh from the serialized Core package before writing it to the destination. [Export requirement](requirements/REQ-009.md) · [Format decision](decisions/DEC-010.md) · [Implementation plan](implementation/plan.md)
+
+PrusaSlicer 2.9.7 reported 24 × 12 × 8 mm for the edited new block and 20 × 10 × 7 mm for the edited centimeter import. Assembly checks verify world placement separately from the slicer’s object-local bounds. A first GUI open without a rescaling prompt or manual rescaling is pending for each file. [New block](../../../Fixtures/Export/created.3mf) · [Centimeter import](../../../Fixtures/Export/centimeter.3mf) · [CLI and placement evidence](../../../Fixtures/Export/README.md)
 
 ## Problem
 
