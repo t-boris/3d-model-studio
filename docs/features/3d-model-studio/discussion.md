@@ -323,3 +323,11 @@ The current Cockpit I-1 pass is verifying REQ-002 from 416b5b7. The branch alrea
 ### Codex · 2026-12-10
 
 The current Cockpit I-1 pass met the import completion condition on ModelStudio 0.2.0 (2), arm64 Debug. The existing import and SceneKit code carried forward. The assembly suite matched the Bambu Studio and OrcaSlicer occurrence bounds within 0.0001 mm, confirmed nested mixed-unit transforms, stable IDs and isolated repeated occurrences, and rejected 14 invalid packages over an edited, pinned workspace. The focused scripted conversation run passed 21 cases at the original test deadline. The full provider runner hit its three-second session wait on this host. The current native session repeated orbit, zoom and a point edit for STL, OBJ and Core 3MF. Fresh repeats for both Production files remain pending and the earlier native run covers them. REQ-002, DEC-004, DEC-016 and F-002 carry the verification evidence. Build and test logs are under .dde/cache/cockpit-i1-20261210/. The pre-existing tasks/todo.md remains unchanged and untracked.
+
+### Codex · 2026-12-10
+
+I-2 verification is in progress on the current branch. The existing manual tools and numerical span controls use the shared workspace transaction. The verification pass is covering both inclusive tolerance endpoints with active pins on new and imported geometry and checking that extrusion on a later occurrence of a repeated 3MF source object keeps the cap and wall ownership local to that occurrence.
+
+### Codex · 2026-12-10
+
+I-2 met its completion condition on ModelStudio 0.2.0 (2), macOS arm64 Debug. Commit 479514c extends the existing dimension and assembly checks. The manual, dimension, assembly and workspace-file suites passed. Both endpoints passed and both just-outside cases were rejected for direct tool displacements and pinned spans. Set Once expired before the next edit. Pin conflicts named the dimension and preserved the mesh and pins. The second, mirrored occurrence of the repeated 3MF object kept both cap IDs, owned all eight new walls and left its siblings intact. REQ-003, REQ-004, DEC-005 and F-003 record the evidence. Logs are under .dde/cache/cockpit-i2-20261210/. The supervisor kept pre-existing tasks/todo.md outside this step, so it remains untracked.
