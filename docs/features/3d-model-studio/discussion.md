@@ -359,3 +359,11 @@ Cockpit I-5 is verifying the universal Release app from the shared ModelStudio s
 Cockpit I-5 implementation verification passed at 6eec838. The shared scheme produced ModelStudio 0.2.0 (2), a universal Release app. Its packaged installer passed all six offline provider/architecture fixtures. The full provider runner passed the native credential, retry, repair and subsequent selected-face request checks for all six model choices at its original deadline. Passing the private turn’s canonical working directory to the subprocess resolved the timeout reproduced in I-1 and I-3. Evidence is under `.dde/cache/cockpit-i5-20261210/` in xcodebuild-6eec838.log, bundle-6eec838.log, provider-6eec838.log and shell-startup.log.
 
 REQ-001 and REQ-006 release acceptance remains pending. On one clean Mac without Docker Desktop, install the app, launch it from Finder, authenticate Codex, Claude and Antigravity in Settings, and apply one live modeling operation with each. The overview’s Idea section supersedes the stale Docker Dependencies note. MarkView exposes no supported edit for the historical field. The unrelated untracked tasks/todo.md remains untouched by prior supervisor direction.
+
+### Codex · 2026-12-10
+
+Cockpit I-6 verification is underway. The current implementation uses the indexed mesh for print inspection and export. The manual and scripted paths will be rerun against this revision, followed by the native inspector. REQ-007 retains its existing acceptance criteria while current-run evidence is collected.
+
+### Codex · 2026-12-10
+
+Cockpit I-6 met its completion condition on the macOS arm64 Debug build at d8bea1d. Native checks returned a current pass after repair on both a new block and the Bambu Studio Production import. The diagnostic 3MF exposed all five defect categories, and selected rows showed the expected face IDs, edge endpoints, viewport markers, guidance and occurrence labels. The six suites passed, including seven manual model origins, twelve scripted whole-model cases and nine scripted multipart selection cases. REQ-007, DEC-002 and F-004 record the evidence. The pre-existing tasks/todo.md remains untracked by earlier supervisor direction.
