@@ -1,0 +1,50 @@
+name: CI
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS build and tests
+    runs-on: macos-26
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          git log -1 --format='%H %s'
+          xcodebuild -version
+          xcrun swift --version
+          python3 --version
+
+      - name: Run automated suites
+        run: |
+          for suite in Tests/run-*-checks.sh; do
+            echo "::group::$suite"
+            "$suite"
+            echo '::endgroup::'
+          done
+
+      - name: Build universal Release app
+        run: |
+          xcodebuild -project ModelStudio.xcodeproj -scheme ModelStudio \
+            -configuration Release -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/ModelStudioDerivedData" \
+            'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+
+      - name: Verify Release bundle
+        run: |
+          app="$RUNNER_TEMP/ModelStudioDerivedData/Build/Products/Release/ModelStudio.app"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/ModelStudio"
+          python3 Tests/RuntimePackageChecks.py --app "$app"
