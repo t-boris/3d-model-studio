@@ -129,6 +129,15 @@ private func exerciseSelectedEdits(_ provider: ModelingProvider, source: String?
     precondition(applied.mesh == confirmed.preview.mesh && applied.id == baseline.id && applied.pins.count == 2)
     viewport.update(mesh: applied.mesh, selection: [selected], point: nil)
     precondition(viewport.displayed == applied.mesh && abs(applied.extents.z * factor - height) < 1e-9)
+
+    try await start([selected], "Lift the same corner again", replies: [try moveCorner(3)])
+    let stale = session.proposal!
+    precondition(stale.requiresConfirmation)
+    try workspace.applyManualEdit(.movePoint(corner, axis: .height), basedOn: applied, distance: 0.5, unit: .millimeter)
+    let newer = workspace.activeModel!
+    precondition(newer.mesh != applied.mesh && newer.mesh != stale.preview.mesh)
+    precondition(!session.apply(to: workspace, confirmedProposal: stale.id) && session.message.contains("model changed"))
+    precondition(workspace.activeModel!.mesh == newer.mesh && workspace.activeModel!.pins == newer.pins)
     print("\(provider.rawValue) · \(source ?? "new block"): selected edits, scoped disclosure, outside highlights, decline, confirmation and dimension conflicts passed")
 }
 
@@ -261,6 +270,24 @@ private func exerciseAssemblySelection(_ provider: ModelingProvider, file: Strin
     precondition(sentBeforeDecline + 1 == sentAfterDecline && session.review == nil)
     precondition(session.proposal?.requiresConfirmation == true && workspace.activeModel!.mesh == mesh)
     session.discard()
+
+    // Try the same removal before and after the sibling has been shared for reading.
+    let removePair = try wire(AgentMeshPatch(vertices: [], faces: [], removedFaceIDs: [selected.id, sibling.id],
+                                             requestedDimensions: [], unsupportedConstraints: []))
+    try await start(replies: [removePair])
+    precondition(session.proposal == nil && session.message.contains("unknown") && workspace.activeModel!.mesh == mesh)
+    try await start(replies: [request, removePair])
+    let siblingRead = session.review!
+    session.answer(siblingRead.id, allow: true)
+    try await settle(session)
+    try await checkInput(sharing: [sibling, across[0]])
+    let removal = session.proposal!.impact!
+    precondition(removal.removed == [selected.id, sibling.id])
+    precondition(removal.outside.contains(sibling.id) && !removal.outside.contains(selected.id))
+    precondition(removal.removed.isSubset(of: removal.originalFaces) && removal.removed.isDisjoint(with: removal.candidateFaces))
+    precondition(!session.apply(to: workspace) && !session.apply(to: workspace, confirmedProposal: siblingRead.id))
+    session.discard()
+    precondition(workspace.activeModel!.mesh == mesh)
 
     try await start(replies: [request, try subdivide(at: (a + b + c) / 3)])
     let fresh = session.review!
