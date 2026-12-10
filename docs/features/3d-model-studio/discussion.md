@@ -367,3 +367,13 @@ Cockpit I-6 verification is underway. The current implementation uses the indexe
 ### Codex · 2026-12-10
 
 Cockpit I-6 met its completion condition on the macOS arm64 Debug build at d8bea1d. Native checks returned a current pass after repair on both a new block and the Bambu Studio Production import. The diagnostic 3MF exposed all five defect categories, and selected rows showed the expected face IDs, edge endpoints, viewport markers, guidance and occurrence labels. The six suites passed, including seven manual model origins, twelve scripted whole-model cases and nine scripted multipart selection cases. REQ-007, DEC-002 and F-004 record the evidence. The pre-existing tasks/todo.md remains untracked by earlier supervisor direction.
+
+### Codex · 2026-12-10
+
+Cockpit I-7 resumed at ad81f60 after interruption. The existing REQ-002 and REQ-008 acceptance criteria remain in force. I am checking the historical and current archive readers, independent geometry and pin changes, and native Open and Quit. I-8 retains the restored-assembly export acceptance.
+
+### Codex · 2026-12-10
+
+Cockpit I-7 met its completion condition with ModelStudio 0.2.0 (2), macOS arm64 Debug, built at ad81f60. Native Open restored the historical save and enforced its 1-inch width pin. The repeated assembly saved before the replacement picker appeared, reopened after its source copy was removed, and accepted a further 17 mm height. A canceled picker, a canceled unit choice and a failed unit conversion retained active work. Native Quit Cancel and save-panel cancellation preserved the edit, Quit Save persisted it, and Quit Discard preserved an existing archive after a pin-only removal.
+
+The workspace-file, dimension, manual edit and assembly suites passed. Their exact round-trip checks include stable face IDs, units, explicit pins, occurrence mappings and continued extrusion under restored pins. No application change was needed. REQ-002, REQ-008, DEC-012 and F-009 record the current verification. Logs and the source-free native archive are under `.dde/cache/cockpit-i7-20261210/`. The restored assembly export check remains with I-8. The unrelated `tasks/todo.md` stays untracked by prior supervisor direction.
