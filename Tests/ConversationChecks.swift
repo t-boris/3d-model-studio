@@ -281,6 +281,20 @@ private func literalChecks() throws {
     relative.clarify(question: relative.dimensions.question!, answer: "final span along Z is 8 mm")
     let clarified = try relative.dimensions.targets()
     precondition(clarified == [target(.height, 8)])
+    for answer in ["about 9 mm", "final span along X is 20 mm"] {
+        let direct = ModelingOperation(scope: .creation(draft: nil), instruction: "Create a box")
+        direct.clarify(question: "What height should the block have?", answer: answer)
+        precondition(direct.dimensions.question?.contains("span along Z") == true, answer)
+        direct.clarify(question: direct.dimensions.question!, answer: "final span along X is 20 mm")
+        precondition(direct.dimensions.question?.contains("span along Z") == true)
+        direct.clarify(question: direct.dimensions.question!, answer: "final span along Z is 9 mm")
+        let targets = try direct.dimensions.targets()
+        precondition(targets == [target(.width, 20), target(.height, 9)])
+    }
+    let known = ModelingOperation(scope: .creation(draft: nil), instruction: "Create a 9 mm tall box")
+    known.clarify(question: "What height should the block have?", answer: "final span along X is 20 mm")
+    let retained = try known.dimensions.targets()
+    precondition(retained == [target(.width, 20), target(.height, 9)])
     print("Explicit, ambiguous and unsupported spans, mesh counts, ID lists and ranges, and mixed instructions checked.")
 }
 
@@ -302,6 +316,25 @@ private func restatementChecks() async throws {
     // Direct construction must enforce the same unresolved-state guard as the UI.
     do { _ = try ModelingProposal(operation: operation, patch: interpreted); fatalError("Unbound proposal") }
     catch { precondition(error.localizedDescription.contains("10 mm across")) }
+
+    // Both lengths need clarification, but the instruction already names height.
+    // This 20 × 10 × 5 mm block matches the provider’s own assessment.
+    let mixed = "Use 8 for the height plus 10 mm across."
+    await recorder.respond([patch])
+    session.start(scope: .creation(draft: nil), instruction: mixed, defaults: defaults)
+    session.clarify("final span along Y is 10 mm")
+    session.clarify("final span along X is 20 mm")
+    try await settle(session)
+    precondition(!session.apply(to: workspace) && workspace.activeModel == nil,
+                 "Width and depth alone cleared the unresolved height")
+    let prematureCalls = await recorder.captured
+    precondition(prematureCalls.isEmpty && session.question?.contains("span along Z") == true)
+    session.clarify("final span along Z is 8 mm")
+    precondition(session.question != nil)
+    session.clarify("final span along Y is 10 mm")
+    try await settle(session)
+    precondition(session.proposal == nil && session.message.contains("Requested Height (Z)"))
+    precondition(workspace.activeModel == nil)
 
     func request(_ spans: SIMD3<Double>) async throws {
         let initialCount = await recorder.captured.count
@@ -363,7 +396,7 @@ private func restatementChecks() async throws {
     precondition(session.proposal?.requested == [target(.width, 20), target(.height, 9)])
     precondition(session.apply(to: workspace))
     precondition(workspace.activeModel!.extents.z == 9)
-    print("Two equal unbound lengths, retained answers, provider-independent targets, three out-of-tolerance rejections and inclusive endpoints passed.")
+    print("Named axes in mixed requests, two equal unbound lengths, retained answers, provider-independent targets, three out-of-tolerance rejections and inclusive endpoints passed.")
 }
 
 try literalChecks()

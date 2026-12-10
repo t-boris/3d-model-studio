@@ -42,8 +42,9 @@ struct ConversationDimensions {
             return
         }
 
-        if !isRestatement, let prompt, let axis = Self.answerAxis(for: prompt), parsed.isEmpty, unknown.isEmpty {
-            unknown.append(Missing(wording: text, axis: axis))
+        if !isRestatement, let prompt, let axis = Self.answerAxis(for: prompt), resolved[axis] == nil,
+           !parsed.contains(where: { $0.dimension == axis }), !unknown.contains(where: { $0.axis == axis }) {
+            unknown.append(Missing(wording: prompt, axis: axis))
         }
         if isRestatement, let pending {
             var answered = Set(parsed.map(\.dimension))
@@ -269,21 +270,31 @@ struct ConversationDimensions {
             for axis in ModelDimension.allCases {
                 missing.append(Missing(wording: "\(axis.label) in “\(source)”", axis: axis))
             }
-        } else if remainingAxes.count > 1 && remainingAxes.count >= values.count {
+        } else if !remainingAxes.isEmpty && (remainingAxes.count > 1 || values.count > 1) {
             for axis in ModelDimension.allCases where remainingAxes.contains(axis) {
                 missing.append(Missing(wording: "\(axis.label) in “\(source)”", axis: axis))
+            }
+            // The clause names these axes but does not pair each quantity with
+            // one. Ask about the extra quantities without guessing their axes.
+            for _ in values.dropFirst(remainingAxes.count) {
+                missing.append(Missing(wording: "another span in “\(source)”", axis: nil))
             }
         } else if values.count > 1 {
             for value in values {
                 let literal = (measures as NSString).substring(with: value.range)
                 missing.append(Missing(wording: "\(literal) in “\(source)”", axis: nil))
             }
-        } else if values.first?.range == range(source), let question, let axis = answerAxis(for: question) {
-            // A bare quantity answering a direct span question still belongs to
-            // that axis when the user needs to restate it with a unit.
-            missing.append(Missing(wording: source, axis: axis))
         } else {
-            missing.append(Missing(wording: source, axis: remainingAxes.first))
+            var axis = remainingAxes.first
+            if axis == nil, let question, let askedAxis = answerAxis(for: question) {
+                // “About 9 mm” answers a height question, but still needs an exact Z span.
+                let length = qualified.stringByReplacingMatches(in: source, range: range(source), withTemplate: "")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if quantity.firstMatch(in: length, range: range(length))?.range == range(length) {
+                    axis = askedAxis
+                }
+            }
+            missing.append(Missing(wording: source, axis: axis))
         }
     }
 }
